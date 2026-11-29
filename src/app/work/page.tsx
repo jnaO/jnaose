@@ -14,7 +14,7 @@ import workStyles from './work.module.scss'
 export const metadata = pageMetadata({
   path: '/work',
   title: `work · ${SITE_NAME}`,
-  description: `Sites and apps built by ${SITE_NAME}`,
+  description: `Sites, apps and packages built by ${SITE_NAME}`,
   image: forest
 })
 
@@ -64,7 +64,10 @@ export default function Work() {
             <p className={workStyles.about}>
               {project.about}
             </p>
-            {project.links.map(({ href, host }) => (
+            {[
+              ...project.links,
+              ...(project.extraLinks ?? [])
+            ].map(({ href, host }) => (
               <a
                 key={href}
                 className={styles.link}

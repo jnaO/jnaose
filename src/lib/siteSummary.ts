@@ -5,19 +5,24 @@ import {
   SITE_URL
 } from '@/constants'
 import { music } from '@/data/music'
-import { projects } from '@/data/projects'
+import { type ProjectLink, projects } from '@/data/projects'
+
+const hostLinks = (links: ProjectLink[]) =>
+  links
+    .map(({ href, host }) => `[${host}](${href})`)
+    .join(', ')
 
 // Markdown summary of the whole site, served by /llms.txt and /index.md.
 export function siteSummary() {
   const work = projects.map(
-    ({ name, links, kind, status, about }) => {
+    ({ name, links, extraLinks, kind, status, about }) => {
       const meta = [kind, status].filter(Boolean).join(', ')
+      const extra = extraLinks?.length
+        ? ` Links: ${hostLinks(extraLinks)}`
+        : ''
       if (links.length === 1)
-        return `- [${name}](${links[0].href}): ${meta}. ${about}`
-      const sites = links
-        .map(({ href, host }) => `[${host}](${href})`)
-        .join(', ')
-      return `- ${name}: ${meta}. ${about} Sites: ${sites}`
+        return `- [${name}](${links[0].href}): ${meta}. ${about}${extra}`
+      return `- ${name}: ${meta}. ${about} Sites: ${hostLinks(links)}${extra}`
     }
   )
   const releases = Object.values(music).map(
@@ -28,7 +33,7 @@ export function siteSummary() {
     `# ${SITE_NAME}`,
     `> ${SITE_DESCRIPTION}`,
     '## Work',
-    `Sites and apps, also listed at ${new URL('/work', SITE_URL)}`,
+    `Sites, apps and packages, also listed at ${new URL('/work', SITE_URL)}`,
     work.join('\n'),
     '## Music',
     releases.join('\n'),

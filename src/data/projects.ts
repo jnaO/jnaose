@@ -3,6 +3,7 @@ import type { StaticImageData } from 'next/image'
 import bakersmaths from '@/assets/images/projects/bakersmaths.png'
 import hangboardBuzzer from '@/assets/images/projects/hangboard-buzzer.png'
 import martakei from '@/assets/images/projects/martakei.png'
+import newspaperImage from '@/assets/images/projects/newspaper-image.png'
 import showMeTheMoney from '@/assets/images/projects/show-me-the-money.png'
 
 export interface ProjectLink {
@@ -14,6 +15,8 @@ export interface Project {
   slug: string
   name: string
   links: ProjectLink[]
+  // Linked after `links`; the name links only when `links` has one entry.
+  extraLinks?: ProjectLink[]
   kind: string
   icon?: StaticImageData
   about: string
@@ -95,5 +98,29 @@ export const projects: Project[] = [
     kind: 'sites',
     about:
       'Guides to two crags in the Åre region of Sweden, Väjaberget and Lilla Helvetet. Each site has a short introduction to the crag, an interactive topo, and a description of how to find your way there.'
+  },
+  {
+    slug: 'newspaper-image',
+    name: 'newspaper image',
+    links: [
+      {
+        href: 'https://newspaper-image.jnao.se',
+        host: 'newspaper-image.jnao.se'
+      }
+    ],
+    extraLinks: [
+      {
+        href: 'https://www.npmjs.com/package/newspaper-image',
+        host: 'npmjs.com'
+      },
+      {
+        href: 'https://github.com/jnaO/newspaper-image',
+        host: 'github.com'
+      }
+    ],
+    kind: 'npm package',
+    icon: newspaperImage,
+    about:
+      'The newspaper print behind this site’s backgrounds, as an npm package: any photo printed in CMYK halftone dots on newsprint, swept in from another image and dissolved back to the clean photo. Tune a print in the settings tool, copy its settings, and pass them to the React component.'
   }
 ]
