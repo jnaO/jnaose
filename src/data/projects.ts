@@ -1,5 +1,6 @@
 import type { StaticImageData } from 'next/image'
 
+import areClimbing from '@/assets/images/projects/are-climbing.png'
 import bakersmaths from '@/assets/images/projects/bakersmaths.png'
 import hangboardBuzzer from '@/assets/images/projects/hangboard-buzzer.png'
 import martakei from '@/assets/images/projects/martakei.png'
@@ -96,6 +97,7 @@ export const projects: Project[] = [
       }
     ],
     kind: 'sites',
+    icon: areClimbing,
     about:
       'Guides to two crags in the Åre region of Sweden, Väjaberget and Lilla Helvetet. Each site has a short introduction to the crag, an interactive topo, and a description of how to find your way there.'
   },
