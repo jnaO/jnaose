@@ -1,15 +1,18 @@
 'use client'
 
 import classNames from 'classnames'
+import { createPrinter } from 'newspaper-image/core'
 import { useEffect, useRef } from 'react'
 
 import bg from '@/assets/images/bg.jpg'
 import {
+  ART_PLACEMENT,
   coverRect,
   loadImage,
-  mirror
+  MONO_PLACEMENT,
+  mirror,
+  PRINT
 } from '@/components/Backdrop/print'
-import { createPrinter } from '@/components/Backdrop/printer'
 import { wordMatrix } from '@/components/SiteMenu/spine'
 import {
   WORDS,
@@ -179,7 +182,7 @@ function MenuWindow() {
 
       if (frame.art !== photo) {
         photo = frame.art
-        printer?.setPhoto(photo)
+        printer?.setTo(photo, ART_PLACEMENT)
       }
       if (
         offscreen.width !== cw ||
@@ -212,6 +215,7 @@ function MenuWindow() {
         raf = requestAnimationFrame(tick)
     }
     const printer = createPrinter(offscreen, {
+      settings: PRINT,
       preserveDrawingBuffer: true,
       onRestore: request
     })
@@ -219,7 +223,7 @@ function MenuWindow() {
     loadImage(bg.src).then((img) => {
       if (cancelled) return
       mono = img
-      printer?.setMono(img)
+      printer?.setFrom(img, MONO_PLACEMENT)
       request()
     })
     // Inside the Backdrop's own frame, so both settle together.

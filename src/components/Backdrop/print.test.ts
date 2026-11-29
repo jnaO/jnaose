@@ -1,15 +1,14 @@
+import { placeRect } from 'newspaper-image/core'
 import { describe, expect, it } from 'vitest'
 
 import {
+  ART_PLACEMENT,
   coverRect,
-  hexToRgb,
   LANDSCAPE,
   LEAVE_SPEED,
   loadPress,
-  lodBias,
   mirror,
   PORTRAIT,
-  PRINT,
   PRINT_IN,
   pickArt,
   restScrollTop,
@@ -68,29 +67,6 @@ describe('revealTime', () => {
   })
 })
 
-describe('lodBias', () => {
-  it('is the tone blur at one texel per CSS px', () => {
-    expect(lodBias(1)).toBe(PRINT.soft)
-  })
-
-  it('adds a mip level per doubling of texel density', () => {
-    expect(lodBias(2)).toBeCloseTo(PRINT.soft + 1)
-    expect(lodBias(4)).toBeCloseTo(PRINT.soft + 2)
-    expect(lodBias(0.5)).toBeCloseTo(PRINT.soft - 1)
-  })
-})
-
-describe('hexToRgb', () => {
-  it('maps #rrggbb to 0–1 channels', () => {
-    expect(hexToRgb('#ff0080')).toEqual([1, 0, 128 / 255])
-    expect(hexToRgb('#efeadf')).toEqual([
-      0xef / 255,
-      0xea / 255,
-      0xdf / 255
-    ])
-  })
-})
-
 describe('pickArt', () => {
   it('uses the portrait photo only when narrower than tall', () => {
     expect(pickArt(390, 844)).toBe(PORTRAIT)
@@ -116,6 +92,19 @@ describe('coverRect', () => {
       y: 0,
       width: 300,
       height: 300
+    })
+  })
+})
+
+describe('ART_PLACEMENT', () => {
+  it('maps the colour art onto the whole viewport, as .still', () => {
+    expect(
+      placeRect(400, 300, 1280, 800, ART_PLACEMENT)
+    ).toEqual({
+      x: 0,
+      y: 0,
+      width: 1280,
+      height: 800
     })
   })
 })

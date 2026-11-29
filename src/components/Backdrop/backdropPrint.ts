@@ -1,9 +1,14 @@
+import { createPrinter } from 'newspaper-image/core'
+
 import { SCROLLER_ID } from '@/constants'
 import { publish } from '@/lib/backdropFrame'
 
 import {
+  ART_PLACEMENT,
   FADE_END_SEGMENT,
   loadPress,
+  MONO_PLACEMENT,
+  PRINT,
   PRINT_IN,
   restScrollTop,
   revealTime,
@@ -12,7 +17,6 @@ import {
   scrollFade,
   TOTAL_MS
 } from './print'
-import { createPrinter } from './printer'
 
 export interface BackdropPrint {
   setMono(img: HTMLImageElement): void
@@ -151,6 +155,7 @@ export function createBackdropPrint(
   }
 
   const printer = createPrinter(canvas, {
+    settings: PRINT,
     onLost: () => {
       onPainted(false)
       uncover()
@@ -166,12 +171,12 @@ export function createBackdropPrint(
 
   return {
     setMono(img) {
-      printer?.setMono(img)
+      printer?.setFrom(img, MONO_PLACEMENT)
       redraw()
     },
     setArt(source, w, h) {
       art = { canvas: source, w, h }
-      printer?.setPhoto(source)
+      printer?.setTo(source, ART_PLACEMENT)
       redraw()
     },
     reveal(colour, animate) {
