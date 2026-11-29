@@ -1,4 +1,7 @@
-import { createPrinter } from 'newspaper-image/core'
+import {
+  createPrinter,
+  revealTime
+} from 'newspaper-image/core'
 
 import { SCROLLER_ID } from '@/constants'
 import { publish } from '@/lib/backdropFrame'
@@ -6,12 +9,12 @@ import { publish } from '@/lib/backdropFrame'
 import {
   ART_PLACEMENT,
   FADE_END_SEGMENT,
+  LEAVE_SPEED,
   loadPress,
   MONO_PLACEMENT,
   PRINT,
   PRINT_IN,
   restScrollTop,
-  revealTime,
   sceneFade,
   sceneInMs,
   scrollFade,
@@ -194,7 +197,13 @@ export function createBackdropPrint(
       const wait = sceneInMs(fade)
       scene = { from: fade, t0 }
       const tick = (now: number) => {
-        time = revealTime(from, colour, now - t0 - wait)
+        time = revealTime(
+          from,
+          colour,
+          now - t0 - wait,
+          TOTAL_MS,
+          LEAVE_SPEED
+        )
         draw()
         if (time !== target || now - t0 < wait)
           tickFrame = requestAnimationFrame(tick)

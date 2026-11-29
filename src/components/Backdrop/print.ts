@@ -1,4 +1,5 @@
 import {
+  clamp01,
   type Placement,
   type PrintSettings,
   totalMs
@@ -49,22 +50,6 @@ export const ART_PLACEMENT: Placement = { fit: 'fill' }
 // photo); leaving runs it back at LEAVE_SPEED.
 export const TOTAL_MS = totalMs(PRINT)
 export const LEAVE_SPEED = 1.4
-
-// The reveal clock `elapsed` ms after it set off from `from` towards
-// colour (TOTAL_MS) or away from it (0).
-export const revealTime = (
-  from: number,
-  colour: boolean,
-  elapsed: number
-) => {
-  const run = Math.max(elapsed, 0)
-  return colour
-    ? Math.min(from + run, TOTAL_MS)
-    : Math.max(from - run * LEAVE_SPEED, 0)
-}
-
-// The same clock seen from the other page.
-export const mirror = (time: number) => TOTAL_MS - time
 
 // Print-in timings, in ms.
 export const PRINT_IN = {
@@ -156,34 +141,6 @@ export const PORTRAIT: Art = {
 
 export const pickArt = (w: number, h: number) =>
   w < h ? PORTRAIT : LANDSCAPE
-
-export const clamp01 = (t: number) =>
-  Math.min(Math.max(t, 0), 1)
-
-export function loadImage(src: string) {
-  return new Promise<HTMLImageElement>(
-    (resolve, reject) => {
-      const img = new Image()
-      img.onload = () => resolve(img)
-      img.onerror = reject
-      img.src = src
-    }
-  )
-}
-
-// Where an iw×ih image lands under CSS `background-size: cover` with
-// `background-position: center left` in a W×H box (Backdrop's .mono).
-export function coverRect(
-  iw: number,
-  ih: number,
-  W: number,
-  H: number
-) {
-  const scale = Math.max(W / iw, H / ih)
-  const width = iw * scale
-  const height = ih * scale
-  return { x: 0, y: (H - height) / 2, width, height }
-}
 
 // The photo's top edge: shifted up by its offset, and further when the
 // viewport is too short to keep RESERVE_REM below its dark row.

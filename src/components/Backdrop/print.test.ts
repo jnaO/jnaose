@@ -3,16 +3,13 @@ import { describe, expect, it } from 'vitest'
 
 import {
   ART_PLACEMENT,
-  coverRect,
   LANDSCAPE,
-  LEAVE_SPEED,
   loadPress,
-  mirror,
+  MONO_PLACEMENT,
   PORTRAIT,
   PRINT_IN,
   pickArt,
   restScrollTop,
-  revealTime,
   SETTLED_FADE,
   sceneFade,
   sceneInMs,
@@ -26,47 +23,6 @@ describe('TOTAL_MS', () => {
   })
 })
 
-describe('mirror', () => {
-  it('runs the clock from the other end', () => {
-    expect(mirror(0)).toBe(TOTAL_MS)
-    expect(mirror(TOTAL_MS)).toBe(0)
-    expect(mirror(200)).toBe(TOTAL_MS - 200)
-  })
-})
-
-describe('revealTime', () => {
-  it('enters colour at one ms of clock per ms', () => {
-    expect(revealTime(0, true, 100)).toBe(100)
-    expect(revealTime(0, true, TOTAL_MS)).toBe(TOTAL_MS)
-  })
-
-  it('leaves colour at LEAVE_SPEED', () => {
-    expect(revealTime(TOTAL_MS, false, 100)).toBeCloseTo(
-      TOTAL_MS - 100 * LEAVE_SPEED
-    )
-    expect(
-      revealTime(TOTAL_MS, false, TOTAL_MS / LEAVE_SPEED)
-    ).toBe(0)
-  })
-
-  it('stops at either end', () => {
-    expect(revealTime(0, true, TOTAL_MS * 2)).toBe(TOTAL_MS)
-    expect(revealTime(TOTAL_MS, false, TOTAL_MS)).toBe(0)
-  })
-
-  it('turns around from where a reveal was', () => {
-    expect(revealTime(300, false, 0)).toBe(300)
-    expect(revealTime(300, false, 100)).toBeCloseTo(
-      300 - 100 * LEAVE_SPEED
-    )
-    expect(revealTime(300, true, 100)).toBe(400)
-  })
-
-  it('holds before the first frame', () => {
-    expect(revealTime(300, true, -5)).toBe(300)
-  })
-})
-
 describe('pickArt', () => {
   it('uses the portrait photo only when narrower than tall', () => {
     expect(pickArt(390, 844)).toBe(PORTRAIT)
@@ -75,10 +31,12 @@ describe('pickArt', () => {
   })
 })
 
-describe('coverRect', () => {
+describe('MONO_PLACEMENT', () => {
   it('fills the height of a wide viewport, anchored left', () => {
     // 100×100 image, 200×100 viewport → scale 2, overflow height.
-    expect(coverRect(100, 100, 200, 100)).toEqual({
+    expect(
+      placeRect(100, 100, 200, 100, MONO_PLACEMENT)
+    ).toEqual({
       x: 0,
       y: -50,
       width: 200,
@@ -87,7 +45,9 @@ describe('coverRect', () => {
   })
 
   it('fills the height of a tall viewport, cropping the right', () => {
-    expect(coverRect(100, 100, 100, 300)).toEqual({
+    expect(
+      placeRect(100, 100, 100, 300, MONO_PLACEMENT)
+    ).toEqual({
       x: 0,
       y: 0,
       width: 300,

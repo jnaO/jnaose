@@ -1,17 +1,20 @@
 'use client'
 
 import classNames from 'classnames'
-import { createPrinter } from 'newspaper-image/core'
+import {
+  createPrinter,
+  loadImage,
+  mirror,
+  placeRect
+} from 'newspaper-image/core'
 import { useEffect, useRef } from 'react'
 
 import bg from '@/assets/images/bg.jpg'
 import {
   ART_PLACEMENT,
-  coverRect,
-  loadImage,
   MONO_PLACEMENT,
-  mirror,
-  PRINT
+  PRINT,
+  TOTAL_MS
 } from '@/components/Backdrop/print'
 import { wordMatrix } from '@/components/SiteMenu/spine'
 import {
@@ -97,11 +100,12 @@ function paintClean(
   W: number,
   H: number
 ) {
-  const cover = coverRect(
+  const cover = placeRect(
     mono.naturalWidth,
     mono.naturalHeight,
     W,
-    H
+    H,
+    MONO_PLACEMENT
   )
   ctx.drawImage(
     mono,
@@ -193,7 +197,10 @@ function MenuWindow() {
       }
       const printed = printer?.draw(
         { W, H, origin: [rail.left, rail.top], dpr },
-        { time: mirror(frame.time), fade: frame.fade }
+        {
+          time: mirror(frame.time, TOTAL_MS),
+          fade: frame.fade
+        }
       )
       ctx.globalCompositeOperation = 'source-in'
       if (printed) {

@@ -1,6 +1,7 @@
 'use client'
 
 import classNames from 'classnames'
+import { loadImage } from 'newspaper-image/core'
 import { usePathname } from 'next/navigation'
 import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
@@ -24,7 +25,6 @@ import {
   type Art,
   FADE,
   LANDSCAPE,
-  loadImage,
   PORTRAIT,
   PRINT,
   paintArt,
