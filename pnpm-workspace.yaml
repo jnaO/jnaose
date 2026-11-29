@@ -4,3 +4,5 @@ overrides:
 allowBuilds:
   "@parcel/watcher": false
   sharp: true
+minimumReleaseAgeExclude:
+  - newspaper-image@1.0.0

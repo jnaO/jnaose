@@ -1,15 +1,21 @@
 'use client'
 
 import classNames from 'classnames'
+import {
+  createPrinter,
+  loadImage,
+  mirror,
+  placeRect
+} from 'newspaper-image/core'
 import { useEffect, useRef } from 'react'
 
 import bg from '@/assets/images/bg.jpg'
 import {
-  coverRect,
-  loadImage,
-  mirror
+  ART_PLACEMENT,
+  MONO_PLACEMENT,
+  PRINT,
+  TOTAL_MS
 } from '@/components/Backdrop/print'
-import { createPrinter } from '@/components/Backdrop/printer'
 import { wordMatrix } from '@/components/SiteMenu/spine'
 import {
   WORDS,
@@ -94,11 +100,12 @@ function paintClean(
   W: number,
   H: number
 ) {
-  const cover = coverRect(
+  const cover = placeRect(
     mono.naturalWidth,
     mono.naturalHeight,
     W,
-    H
+    H,
+    MONO_PLACEMENT
   )
   ctx.drawImage(
     mono,
@@ -179,7 +186,7 @@ function MenuWindow() {
 
       if (frame.art !== photo) {
         photo = frame.art
-        printer?.setPhoto(photo)
+        printer?.setTo(photo, ART_PLACEMENT)
       }
       if (
         offscreen.width !== cw ||
@@ -190,7 +197,10 @@ function MenuWindow() {
       }
       const printed = printer?.draw(
         { W, H, origin: [rail.left, rail.top], dpr },
-        { time: mirror(frame.time), fade: frame.fade }
+        {
+          time: mirror(frame.time, TOTAL_MS),
+          fade: frame.fade
+        }
       )
       ctx.globalCompositeOperation = 'source-in'
       if (printed) {
@@ -212,6 +222,7 @@ function MenuWindow() {
         raf = requestAnimationFrame(tick)
     }
     const printer = createPrinter(offscreen, {
+      settings: PRINT,
       preserveDrawingBuffer: true,
       onRestore: request
     })
@@ -219,7 +230,7 @@ function MenuWindow() {
     loadImage(bg.src).then((img) => {
       if (cancelled) return
       mono = img
-      printer?.setMono(img)
+      printer?.setFrom(img, MONO_PLACEMENT)
       request()
     })
     // Inside the Backdrop's own frame, so both settle together.

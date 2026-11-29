@@ -1,11 +1,18 @@
+import {
+  clamp01,
+  type Placement,
+  type PrintSettings,
+  totalMs
+} from 'newspaper-image/core'
 import type { StaticImageData } from 'next/image'
 
 import fireweed from '@/assets/images/fireweed.jpg'
 import forest from '@/assets/images/forest.jpg'
 
-// The owner's print settings, under the print-raster prototype's key
-// names (prototypes/print-raster/index.html, "Copy settings").
-export const PRINT = {
+// The owner's print settings: the full settings object, in the shape
+// of the settings tool's TS export (https://newspaper-image.jnao.se).
+export const PRINT: PrintSettings = {
+  mode: 1,
   ink: '#161616',
   paper: '#efeadf',
   paperOpacity: 1,
@@ -20,36 +27,29 @@ export const PRINT = {
   roughScale: 1.4,
   grain: 0.1,
   mottle: 0.04,
+  specks: 0,
   misreg: 0.2,
+  settle: 0,
   sweepMs: 370,
-  printMs: 460
-} as const
+  printMs: 460,
+  mergeMs: 440,
+  fadeStyle: 0
+}
+
+// The print's "from" side: bg.jpg where Backdrop's .mono puts it
+// (`cover`, `center left`).
+export const MONO_PLACEMENT: Placement = {
+  fit: 'cover',
+  position: [0, 0.5]
+}
+// The print's "to" side: paintArt's canvas over the whole viewport,
+// as .still.
+export const ART_PLACEMENT: Placement = { fit: 'fill' }
 
 // The reveal runs `time` 0 (home's photo) → TOTAL_MS (the colour
 // photo); leaving runs it back at LEAVE_SPEED.
-export const TOTAL_MS = PRINT.sweepMs + PRINT.printMs
+export const TOTAL_MS = totalMs(PRINT)
 export const LEAVE_SPEED = 1.4
-
-// The reveal clock `elapsed` ms after it set off from `from` towards
-// colour (TOTAL_MS) or away from it (0).
-export const revealTime = (
-  from: number,
-  colour: boolean,
-  elapsed: number
-) => {
-  const run = Math.max(elapsed, 0)
-  return colour
-    ? Math.min(from + run, TOTAL_MS)
-    : Math.max(from - run * LEAVE_SPEED, 0)
-}
-
-// The same clock seen from the other page.
-export const mirror = (time: number) => TOTAL_MS - time
-
-// Mip level that blurs the tone as PRINT.soft does at one texel per
-// CSS px.
-export const lodBias = (texelsPerCssPx: number) =>
-  PRINT.soft + Math.log2(texelsPerCssPx)
 
 // Print-in timings, in ms.
 export const PRINT_IN = {
@@ -114,11 +114,6 @@ export const scrollFade = (
   return t * t * (3 - 2 * t)
 }
 
-export const hexToRgb = (hex: string) =>
-  [1, 3, 5].map(
-    (i) => parseInt(hex.slice(i, i + 2), 16) / 255
-  ) as [number, number, number]
-
 // Share of the drawn photo, from its bottom edge, that fades to black.
 export const FADE = 0.22
 // Viewport height, from the bottom, kept below the photo's dark row:
@@ -146,34 +141,6 @@ export const PORTRAIT: Art = {
 
 export const pickArt = (w: number, h: number) =>
   w < h ? PORTRAIT : LANDSCAPE
-
-export const clamp01 = (t: number) =>
-  Math.min(Math.max(t, 0), 1)
-
-export function loadImage(src: string) {
-  return new Promise<HTMLImageElement>(
-    (resolve, reject) => {
-      const img = new Image()
-      img.onload = () => resolve(img)
-      img.onerror = reject
-      img.src = src
-    }
-  )
-}
-
-// Where an iw×ih image lands under CSS `background-size: cover` with
-// `background-position: center left` in a W×H box (Backdrop's .mono).
-export function coverRect(
-  iw: number,
-  ih: number,
-  W: number,
-  H: number
-) {
-  const scale = Math.max(W / iw, H / ih)
-  const width = iw * scale
-  const height = ih * scale
-  return { x: 0, y: (H - height) / 2, width, height }
-}
 
 // The photo's top edge: shifted up by its offset, and further when the
 // viewport is too short to keep RESERVE_REM below its dark row.
