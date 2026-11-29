@@ -50,7 +50,7 @@ Two routes sharing one scroll-snap scene: one line of copy (or one project) per 
 - Colour photo: `forest.jpg` when landscape, `fireweed.jpg` (shifted up by `offset`) when portrait; scaled to viewport width, bottom `FADE` share faded into black. Top edge = `artTop`: shifted up by `offset`, and further on short viewports so the photo's `dark` row (where its left half turns solid black) stays at least `RESERVE_REM` above the viewport bottom, keeping /work project text on black; `.still` repeats the same `min()` in CSS.
 
 ## Work page
-- Content comes from `src/data/projects.ts`; adding a project = one entry + an icon in `assets/images/projects/`.
+- Content comes from `src/data/projects.ts`; adding a project = one entry + an icon in `assets/images/projects/`. The name links when `links` has exactly one entry; `extraLinks` adds further host links after `links` without un-linking the name.
 - `.icon`/`.text` fade up via `animation-timeline: view()` (`entry 0% → entry 100%`), behind `@supports`.
 - Project segments carry `id = slug`; the page renders `<Ruler label="Projects">` with names (see Ruler).
 
