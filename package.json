@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
-    "animejs": "^4.5.0",
+    "animejs": "^5.0.1",
     "bowser": "^2.15.1",
     "breakpoint-sass": "^3.0.0",
     "classnames": "^2.5.1",
